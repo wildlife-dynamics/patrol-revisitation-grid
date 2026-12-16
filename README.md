@@ -81,7 +81,7 @@ Any patrol that **overlaps** the range is fetched, but only its track inside the
 
 | Field | Description | Default |
 |-------|-------------|---------|
-| **Groupers** | Optional. Add a Category (Patrol Type or Patrol Subject), Time (e.g. Month) or Spatial (Spatial Regions) grouper to get one map per group. Leave empty for a single map | empty |
+| **Groupers** | Optional. Add a Category (Patrol Type or Patrol Subject) or Time (e.g. Month) grouper to get one map per group. Leave empty for a single map | empty |
 
 ### Get Patrols
 
