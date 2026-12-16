@@ -3,26 +3,31 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Patrol Grid Visit Workflow</title>
+  <title>Patrol Revisitation Grid Workflow</title>
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="bar">
-      <a class="brand" href="index.html">Patrol Grid Visit Workflow</a>
+      <a class="brand" href="index.html">Patrol Revisitation Grid Workflow</a>
       <nav>
         <a href="index.html" class="active">Overview</a>
         <a href="user-guide.html">User Guide</a>
         <a href="technical-guide.html">Technical Guide</a>
         <a href="troubleshooting.html">Troubleshooting</a>
-        <a href="https://github.com/wildlife-dynamics/patrol-grid-visit">GitHub</a>
+        <a href="https://github.com/wildlife-dynamics/patrol-revisitation-grid">GitHub</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <h1>Patrol Grid Visit Workflow</h1>
-    <p class="lede">Maps how often each part of a landscape is visited by ranger patrols. The workflow pulls completed patrol tracks from EarthRanger, lays a square grid over the patrolled area, and counts how many distinct patrols passed through each grid cell.</p>
+    <h1>Patrol Revisitation Grid Workflow</h1>
+    <p class="lede">Maps how often each part of a landscape is revisited by ranger patrols. The workflow pulls completed patrol tracks from EarthRanger, lays a square grid over the patrolled area, and counts how many distinct patrols passed through each grid cell.</p>
+
+    <figure>
+      <img src="assets/thumbnail.png" alt="Map of grid cells over a patrol sector, green where patrols came rarely and red where they came most" />
+      <figcaption>The Patrol Revisitation Grid map, from synthetic data: 114 made-up patrols from four ranger posts. Green cells had the fewest visits, red the most.</figcaption>
+    </figure>
 
     <div class="card-grid">
       <a class="card" href="user-guide.html">
@@ -43,7 +48,8 @@
     <table>
       <thead><tr><th>Output</th><th>Description</th></tr></thead>
       <tbody>
-        <tr><td><strong>Patrol Grid Visits map</strong></td><td>Grid cells colored by the number of distinct patrols that entered them, classified into 5 equal-interval bins (red&ndash;yellow&ndash;green)</td></tr>
+        <tr><td><strong>Patrol Revisitation Grid map</strong></td><td>Grid cells coloured by the number of separate visits by patrols, in 5 natural-breaks classes: green for the fewest visits, red for the most</td></tr>
+        <tr><td><strong>Grid cells (CSV)</strong></td><td>One row per patrolled cell: patrols, visits, hours and km patrolled, last patrolled and days since</td></tr>
         <tr><td><strong>Dashboard</strong></td><td>Interactive dashboard containing the map, the workflow details, and the analysis time range</td></tr>
       </tbody>
     </table>
@@ -52,14 +58,14 @@
     <table>
       <thead><tr><th>Field</th><th>Value</th></tr></thead>
       <tbody>
-        <tr><td><strong>Version</strong></td><td>1.0.0</td></tr>
+        <tr><td><strong>Version</strong></td><td>4.0.0</td></tr>
         <tr><td><strong>Author</strong></td><td>Tevin Temu, Wildlife Dynamics (<a href="mailto:tevin@wildlifedynamics.com">tevin@wildlifedynamics.com</a>)</td></tr>
         <tr><td><strong>Data source</strong></td><td>EarthRanger (completed patrols)</td></tr>
       </tbody>
     </table>
 
     <h2>How it works</h2>
-    <p>Track points from completed (done) EarthRanger patrols that overlap the analysis period are converted to trajectory segments. Segments outside configurable length, duration, and speed limits are dropped; by default only extreme outliers are removed (longer than 100&nbsp;km or 48&nbsp;hours, or faster than 500&nbsp;km/h). A square grid (1000&nbsp;m cells by default, built in Web Mercator) is laid over the trajectories and the segments are clipped to each cell. For each cell, the workflow counts the distinct patrols that entered it and totals the time spent and distance patrolled. Time is allocated in proportion to the length of each segment inside the cell. Visit counts are classified into five equal-interval bins.</p>
+    <p>Track points from completed (done) EarthRanger patrols that overlap the analysis period are converted to trajectory segments. Segments outside configurable length, duration, and speed limits are dropped; by default only extreme outliers are removed (longer than 100&nbsp;km or 48&nbsp;hours, or faster than 500&nbsp;km/h). The tracks are clipped to the patrols' legs, so pauses between legs and track outside the period are left out. A square grid (sized automatically to the patrolled area, or with a cell size you set; built in Web Mercator) is laid over the tracks. For each cell, the workflow counts the separate visits by patrols (a patrol that is out of a cell for at least 30 minutes and comes back counts again) and the distinct patrols, and totals the time and distance patrolled, shared by the length of each segment inside the cell. Visit counts are classified into five natural-breaks classes.</p>
 
     <h2>Requirements</h2>
     <ul>
@@ -72,7 +78,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>Patrol Grid Visit Workflow &middot; <a href="https://github.com/wildlife-dynamics/patrol-grid-visit">wildlife-dynamics/patrol-grid-visit</a> on GitHub</p>
+    <p>Patrol Revisitation Grid Workflow &middot; <a href="https://github.com/wildlife-dynamics/patrol-revisitation-grid">wildlife-dynamics/patrol-revisitation-grid</a> on GitHub</p>
   </footer>
 </body>
 </html>

@@ -3,30 +3,31 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>User Guide — Patrol Grid Visit Workflow</title>
+  <title>User Guide — Patrol Revisitation Grid Workflow</title>
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="bar">
-      <a class="brand" href="index.html">Patrol Grid Visit Workflow</a>
+      <a class="brand" href="index.html">Patrol Revisitation Grid Workflow</a>
       <nav>
         <a href="index.html">Overview</a>
         <a href="user-guide.html" class="active">User Guide</a>
         <a href="technical-guide.html">Technical Guide</a>
         <a href="troubleshooting.html">Troubleshooting</a>
-        <a href="https://github.com/wildlife-dynamics/patrol-grid-visit">GitHub</a>
+        <a href="https://github.com/wildlife-dynamics/patrol-revisitation-grid">GitHub</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <h1>Patrol Grid Visit Workflow &mdash; User Guide</h1>
-    <p class="lede">This guide walks you through loading, configuring, and running the Patrol Grid Visit Workflow, which maps how many distinct ranger patrols visited each cell of a grid laid over your patrolled area.</p>
+    <h1>Patrol Revisitation Grid Workflow &mdash; User Guide</h1>
+    <p class="lede">This guide walks you through loading, configuring, and running the Patrol Revisitation Grid Workflow, which maps how many distinct ranger patrols visited each cell of a grid laid over your patrolled area.</p>
 
     <h2>What it produces</h2>
     <ul>
-      <li>An interactive map of grid cells colored by the number of distinct patrols that entered them (5 equal-interval bins, red&ndash;yellow&ndash;green)</li>
+      <li>An interactive map of grid cells coloured by the number of separate visits by patrols (5 natural-breaks classes: green for the fewest visits, red for the most)</li>
+      <li>Each patrolled cell's numbers as CSV: patrols, visits, hours and km patrolled, last patrolled and days since</li>
       <li>A dashboard containing the map, the workflow details, and the analysis time range</li>
     </ul>
 
@@ -40,8 +41,8 @@
 
     <h2 id="load">1. Load the Workflow</h2>
     <p>In the workflow runner, add a new template using this repository's URL:</p>
-    <pre><code>https://github.com/wildlife-dynamics/patrol-grid-visit.git</code></pre>
-    <p>Once added, select <strong>Patrol Grid Visit</strong> from the available templates list to load it.</p>
+    <pre><code>https://github.com/wildlife-dynamics/patrol-revisitation-grid.git</code></pre>
+    <p>Once added, select <strong>Patrol Revisitation Grid</strong> from the available templates list to load it.</p>
 
     <hr />
 
@@ -96,8 +97,8 @@
       </tbody>
     </table>
 
-    <h3 id="trajectory-filter">Relocations To Trajectory &mdash; Segment Filter <em>(advanced)</em></h3>
-    <p>Removes GPS noise and unrealistic movements when patrol track points are joined into segments.</p>
+    <h3 id="trajectory-filter">Trajectory Segment Filter <em>(advanced)</em></h3>
+    <p>Removes GPS noise and unrealistic movements when patrol track points are joined into segments. One filter applies to every patrol.</p>
     <table>
       <thead><tr><th>Field</th><th>Default</th><th>Description</th></tr></thead>
       <tbody>
@@ -111,11 +112,13 @@
     </table>
     <p class="note"><strong>Note:</strong> The defaults are permissive so that foot, vehicle, motorbike, and aerial patrols are all kept. The trade-off is that long straight lines across GPS gaps are kept too, and every cell they cross is counted as visited. For foot patrols, tighter limits (e.g. max <code>5000</code>&nbsp;m, <code>21600</code>&nbsp;s, <code>9</code>&nbsp;km/h) give a more faithful map.</p>
 
-    <h3 id="grid">Patrol Coverage Grid</h3>
+    <h3 id="grid">Grid Cell Size <em>(advanced)</em></h3>
+    <p>The size of the square cells the patrolled area is divided into.</p>
     <table>
-      <thead><tr><th>Field</th><th>Default</th><th>Description</th></tr></thead>
+      <thead><tr><th>Choice</th><th>Default</th><th>Description</th></tr></thead>
       <tbody>
-        <tr><td>Grid Cell Size</td><td><code>1000</code></td><td>Edge length of each square grid cell, in meters. Smaller cells give a finer map but each cell gets fewer visits</td></tr>
+        <tr><td>Auto-scale</td><td>selected</td><td>The cell size is picked from the size of the patrolled area</td></tr>
+        <tr><td>Customize &rarr; Grid Cell Size</td><td><code>5000</code></td><td>Edge length of each square cell, in metres, above 0 and below 10000. Smaller cells give a finer map, but each cell gets fewer visits and the run takes longer</td></tr>
       </tbody>
     </table>
 
@@ -126,8 +129,9 @@
     <ol>
       <li>Fetch the tracks of completed patrols from EarthRanger for the selected patrol types and time range.</li>
       <li>Join the track points into trajectory segments, dropping segments outside the segment filter limits.</li>
-      <li>Build a square grid over the patrolled area and count the distinct patrols that entered each cell.</li>
-      <li>Classify the counts into 5 equal-interval bins and color them red&ndash;yellow&ndash;green.</li>
+      <li>Clip the tracks to the patrols' legs, so pauses between legs and track outside the time range are left out.</li>
+      <li>Build a square grid over the patrolled area and count the separate visits by patrols to each cell.</li>
+      <li>Classify the visit counts into 5 natural-breaks classes and colour them green (fewest visits) to red (most).</li>
       <li>Draw the interactive map and dashboard, and save outputs to the directory specified by <code>ECOSCOPE_WORKFLOWS_RESULTS</code>.</li>
     </ol>
 
@@ -136,21 +140,22 @@
     <table>
       <thead><tr><th>File</th><th>Description</th></tr></thead>
       <tbody>
-        <tr><td><code>patrol_grid_visits.html</code></td><td>Interactive patrol grid visits map</td></tr>
+        <tr><td>One <code>.html</code> file per group</td><td>The interactive Patrol Revisitation Grid map</td></tr>
+        <tr><td>One <code>.csv</code> file per group</td><td>The patrolled cells: patrols, visits, hours and km patrolled, last patrolled and days since</td></tr>
       </tbody>
     </table>
 
     <h3 id="reading-the-map">Reading the map</h3>
     <ul>
-      <li>Each cell's color shows how many <em>different</em> patrols entered it. A patrol that loops through a cell several times still counts once.</li>
+      <li>Each cell's colour shows how many separate times patrols came into it: <strong>green</strong> for the fewest visits, through yellow, to <strong>red</strong> for the most. A patrol that is out of a cell for at least 30 minutes and comes back counts again, so an out-and-back patrol along a road counts twice.</li>
       <li>Only cells that at least one patrol entered are drawn. Blank areas were not patrolled in the period, or their tracks were removed by the segment filter.</li>
       <li>Straight lines of low-visit cells running across otherwise empty areas usually come from a GPS gap: the segment joining the fixes on either side of the gap was kept by the filter. Tighten the segment filter to remove them.</li>
-      <li>Bins are equal-width ranges between the least- and most-visited cells, so one very busy cell (e.g. next to a ranger post) can push most other cells into the lowest bin.</li>
+      <li>The five classes are natural breaks in the visit counts, so the class limits differ from run to run. Read the legend before comparing two maps.</li>
     </ul>
   </main>
 
   <footer class="site-footer">
-    <p>Patrol Grid Visit Workflow &middot; <a href="https://github.com/wildlife-dynamics/patrol-grid-visit">wildlife-dynamics/patrol-grid-visit</a> on GitHub</p>
+    <p>Patrol Revisitation Grid Workflow &middot; <a href="https://github.com/wildlife-dynamics/patrol-revisitation-grid">wildlife-dynamics/patrol-revisitation-grid</a> on GitHub</p>
   </footer>
 </body>
 </html>

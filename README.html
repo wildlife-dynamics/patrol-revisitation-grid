@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Patrol Grid Visit Workflow</title>
+  <title>Patrol Revisitation Grid Workflow</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 860px; margin: 40px auto; padding: 0 24px; color: #1a1a1a; line-height: 1.6; }
     h1 { font-size: 2em; border-bottom: 2px solid #2d6a4f; padding-bottom: 10px; color: #2d6a4f; }
@@ -25,48 +25,61 @@
 
 </head>
 <body>
-<h1 id="patrol-grid-visit-workflow">Patrol Grid Visit Workflow</h1>
-<p>Maps how often each part of a landscape is visited by ranger patrols. The workflow pulls completed patrol tracks from EarthRanger, lays a square grid over the patrolled area, and counts how many distinct patrols passed through each grid cell. The result is a colour-classified coverage map and an interactive dashboard.</p>
+<h1 id="patrol-revisitation-grid-workflow">Patrol Revisitation Grid Workflow</h1>
+<p><img src="resources/thumbnail.png" alt="Patrol revisitation grid: grid cells around a ranger post coloured by visit count, green for the fewest visits to red for the most (synthetic test data)" /></p>
+<p><em>The map from the <code>base</code> test case: 114 made-up foot and vehicle patrols from four ranger posts over June 2025 (synthetic data, not a real site's patrols).</em></p>
+<p>Maps how often each part of a landscape is revisited by ranger patrols. The workflow pulls completed patrol tracks from EarthRanger, lays a square grid over the patrolled area, and counts how many separate times patrols came into each grid cell. The result is a colour-classified map, one per group, in an interactive dashboard, and each cell's numbers as CSV.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Field</th>
 <th>Value</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><strong>Version</strong></td>
-<td>1.0.0</td>
+<td>4.0.0</td>
 </tr>
-<tr>
+<tr class="even">
 <td><strong>Author</strong></td>
-<td>Tevin Temu, Wildlife Dynamics (<a href="mailto:tevin@wildlifedynamics.com">tevin@wildlifedynamics.com</a>)</td>
+<td>Tevin Temu, Wildlife Dynamics (<a href="mailto:tevin@wildlifedynamics.com"><a href="mailto:tevin@wildlifedynamics.com">tevin@wildlifedynamics.com</a></a>)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><strong>Data source</strong></td>
 <td>EarthRanger (completed patrols)</td>
 </tr>
 </tbody>
 </table>
 <h2 id="how-it-works">How it works</h2>
-<p>Track points from completed (done) EarthRanger patrols that overlap the analysis period are converted to trajectory segments. Segments outside configurable length, duration, and speed limits are dropped; by default only extreme outliers are removed (longer than 100 km or 48 hours, or faster than 500 km/h). A square grid (1000 m cells by default, built in Web Mercator) is laid over the trajectories and the segments are clipped to each cell. For each cell, the workflow counts the distinct patrols that entered it and totals the time spent and distance patrolled. Time is allocated in proportion to the length of each segment inside the cell. Visit counts are classified into five equal-interval bins.</p>
+<p>Track points from completed (done) EarthRanger patrols that overlap the analysis period are joined into track segments. Segments outside the segment filter's length, duration and speed limits are dropped; by default only extreme outliers are removed (longer than 100 km or 48 hours, or faster than 500 km/h). The tracks are then clipped to the patrols' legs: the line across a pause between two legs, and any track outside the analysis period, is left out. A square grid, sized automatically to the patrolled area, is laid over each group's tracks, and the track inside the analysis period is summarised per cell:</p>
+<ul>
+<li><strong>Visits</strong>: separate times patrols came into the cell. A patrol that is out of a cell for at least 30 minutes and comes back counts again, so an out-and-back patrol along a road counts twice.</li>
+<li><strong>Patrols</strong>: distinct patrols that entered the cell.</li>
+<li><strong>Hours and km patrolled</strong>: each segment's time and distance, shared between the cells it crosses by its length in each.</li>
+<li><strong>Last patrolled</strong> and <strong>days since patrol</strong> (to the end of the analysis period).</li>
+</ul>
+<p>Cells no patrol entered are dropped, and visit counts are classified into five natural-breaks classes (seeded, so the same data always gives the same classes).</p>
 <h2 id="what-it-produces">What it produces</h2>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Output</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><strong>Patrol Grid Visits map</strong></td>
-<td>Grid cells colored by the number of distinct patrols that entered them, classified into 5 equal-interval bins (red–yellow–green)</td>
+<tr class="odd">
+<td><strong>Patrol Revisitation Grid map</strong></td>
+<td>Patrolled grid cells coloured by visit count in 5 natural-breaks classes (green = fewest visits, red = most); hover a cell for its count</td>
 </tr>
-<tr>
+<tr class="even">
+<td><strong>Grid cells (CSV)</strong></td>
+<td>One row per patrolled cell: <code>patrol_count</code>, <code>visit_count</code>, <code>hours_patrolled</code>, <code>km_patrolled</code>, <code>last_patrolled</code>, <code>days_since_patrol</code>, <code>geometry</code></td>
+</tr>
+<tr class="odd">
 <td><strong>Dashboard</strong></td>
-<td>Interactive dashboard containing the map, the workflow details, and the analysis time range</td>
+<td>The map (one view per group), the workflow details and the analysis time range</td>
 </tr>
 </tbody>
 </table>
@@ -78,226 +91,285 @@
 <hr />
 <h2 id="1-load-the-workflow">1. Load the Workflow</h2>
 <p>In the workflow runner, add a new template using this repository's URL:</p>
-<pre><code>https://github.com/wildlife-dynamics/patrol-grid-visit.git
-</code></pre>
-<p>Once added, select <strong>Patrol Grid Visit</strong> from the available templates list to load it.</p>
+<pre><code>https://github.com/wildlife-dynamics/patrol-revisitation-grid.git</code></pre>
+<p>Once added, select <strong>Patrol Revisitation Grid</strong> from the available templates list to load it.</p>
 <hr />
 <h2 id="2-configure-the-workflow">2. Configure the Workflow</h2>
-<p>You'll be prompted to fill in the following parameters before running.</p>
+<p>The form's sections, in order.</p>
 <h3 id="workflow-details">Workflow Details</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Field</th>
 <th>Description</th>
+<th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>Workflow Name</td>
+<tr class="odd">
+<td><strong>Workflow Name</strong> <em>(required)</em></td>
 <td>A short name to identify this run</td>
+<td>—</td>
 </tr>
-<tr>
-<td>Workflow Description</td>
+<tr class="even">
+<td><strong>Workflow Description</strong></td>
 <td>Optional description</td>
+<td>empty</td>
+</tr>
+</tbody>
+</table>
+<h3 id="data-source">Data Source</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Data Source</strong> <em>(required)</em></td>
+<td>The EarthRanger connection to pull patrols from</td>
+<td>—</td>
 </tr>
 </tbody>
 </table>
 <h3 id="time-range">Time Range</h3>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Field</th>
 <th>Description</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>Since</td>
-<td>Start date/time of the analysis period</td>
+<tr class="odd">
+<td><strong>Since</strong> <em>(required)</em></td>
+<td>Start of the analysis period</td>
 <td>—</td>
 </tr>
-<tr>
-<td>Until</td>
-<td>End date/time of the analysis period</td>
+<tr class="even">
+<td><strong>Until</strong> <em>(required)</em></td>
+<td>End of the analysis period</td>
 <td>—</td>
 </tr>
-<tr>
-<td>Timezone</td>
-<td>Timezone used to interpret Since/Until</td>
+<tr class="odd">
+<td><strong>Timezone</strong></td>
+<td>Timezone for Since/Until and the times in the outputs</td>
 <td>—</td>
-</tr>
-<tr>
-<td>Time Format</td>
-<td>Format used to display dates in the dashboard</td>
-<td><code>%d %b %Y %H:%M:%S</code></td>
 </tr>
 </tbody>
 </table>
-<p>Any patrol that <strong>overlaps</strong> the range is included, even if it started before <strong>Since</strong> or ended after <strong>Until</strong>.</p>
-<h3 id="data-source-connection">Data Source Connection</h3>
+<p>Any patrol that <strong>overlaps</strong> the range is fetched, but only its track inside the range is counted.</p>
+<h3 id="group-data">Group Data</h3>
 <table>
 <thead>
-<tr>
-<th>Field</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Data Source</td>
-<td>Select (or create) the EarthRanger connection to pull patrols from</td>
-</tr>
-</tbody>
-</table>
-<h3 id="patrol-observations">Patrol Observations</h3>
-<table>
-<thead>
-<tr>
+<tr class="header">
 <th>Field</th>
 <th>Description</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>Patrol Types</td>
-<td>The patrol type value(s) to analyse, as configured in EarthRanger. <strong>Leave empty to include all patrol types</strong></td>
+<tr class="odd">
+<td><strong>Groupers</strong></td>
+<td>Optional. Add a Category (Patrol Type or Patrol Subject), Time (e.g. Month) or Spatial (Spatial Regions) grouper to get one map per group. Leave empty for a single map</td>
 <td>empty</td>
 </tr>
 </tbody>
 </table>
-<p>Only patrols with status <strong>done</strong> are fetched. If no matching patrol observations are found, the run stops with an error.</p>
-<h3 id="base-map-layers">Base Map Layers</h3>
-<p>The background tile layers shared by the map. The first layer in the list is drawn at the bottom. URL, opacity, and max zoom are editable.</p>
+<h3 id="get-patrols">Get Patrols</h3>
 <table>
 <thead>
-<tr>
-<th>Layer</th>
-<th>Default URL</th>
-<th>Opacity</th>
-<th>Max Zoom</th>
+<tr class="header">
+<th>Field</th>
+<th>Description</th>
+<th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>1 (bottom)</td>
-<td>ArcGIS World Topo Map</td>
-<td><code>1.0</code></td>
-<td><code>20</code></td>
-</tr>
-<tr>
-<td>2 (top)</td>
-<td>ArcGIS World Imagery</td>
-<td><code>0.5</code></td>
-<td><code>20</code></td>
+<tr class="odd">
+<td><strong>Patrol Types</strong></td>
+<td>The patrol type(s) to analyse, picked from the data source. <strong>Leave empty to include all patrol types</strong></td>
+<td>empty</td>
 </tr>
 </tbody>
 </table>
-<h3 id="relocations-to-trajectory-segment-filter-advanced">Relocations To Trajectory — Segment Filter <em>(advanced)</em></h3>
-<p>Removes GPS noise and unrealistic movements when patrol track points are joined into segments.</p>
+<p>Only patrols with status <strong>done</strong> are fetched.</p>
+<h3 id="trajectory-segment-filter">Trajectory Segment Filter</h3>
+<p>All under <strong>Advanced Configurations</strong>. Removes GPS noise and unrealistic movements when patrol track points are joined into segments. In Ecoscope cloud you can pick a preset (for example Person or Vehicle) or Custom limits. One filter applies to every patrol.</p>
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Field</th>
-<th>Default</th>
 <th>Description</th>
+<th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>Min Length Meters</td>
+<tr class="odd">
+<td><strong>Minimum Segment Length (Meters)</strong></td>
+<td>Drop segments shorter than this distance</td>
 <td><code>0.001</code></td>
-<td>Discard segments shorter than this distance</td>
 </tr>
-<tr>
-<td>Max Length Meters</td>
+<tr class="even">
+<td><strong>Maximum Segment Length (Meters)</strong></td>
+<td>Drop segments longer than this distance (100 km)</td>
 <td><code>100000</code></td>
-<td>Discard segments longer than this distance (100 km)</td>
 </tr>
-<tr>
-<td>Min Time Secs</td>
+<tr class="odd">
+<td><strong>Minimum Segment Duration (Seconds)</strong></td>
+<td>Drop segments shorter than this duration</td>
 <td><code>1</code></td>
-<td>Discard segments shorter than this duration</td>
 </tr>
-<tr>
-<td>Max Time Secs</td>
+<tr class="even">
+<td><strong>Maximum Segment Duration (Seconds)</strong></td>
+<td>Drop segments longer than this duration (48 hours)</td>
 <td><code>172800</code></td>
-<td>Discard segments longer than this duration (48 hours)</td>
 </tr>
-<tr>
-<td>Min Speed Kmhr</td>
+<tr class="odd">
+<td><strong>Minimum Segment Speed (Kilometers per Hour)</strong></td>
+<td>Drop segments below this average speed</td>
 <td><code>0.01</code></td>
-<td>Discard segments below this average speed</td>
 </tr>
-<tr>
-<td>Max Speed Kmhr</td>
+<tr class="even">
+<td><strong>Maximum Segment Speed (Kilometers per Hour)</strong></td>
+<td>Drop segments above this average speed</td>
 <td><code>500</code></td>
-<td>Discard segments above this average speed</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><strong>Note:</strong> The defaults are permissive so that foot, vehicle, motorbike, and aerial patrols are all kept. The trade-off is that long straight lines across GPS gaps are kept too, and every cell they cross is counted as visited. For foot patrols, tighter limits (e.g. max <code>5000</code> m, <code>21600</code> s, <code>9</code> km/h) give a more faithful map.</p>
+<p><strong>Note:</strong> The defaults are permissive so that foot, vehicle, motorbike and aerial patrols are all kept. The trade-off is that long straight lines across GPS gaps are kept too, and every cell they cross is counted as visited. For foot patrols, tighter limits (e.g. max <code>5000</code> m, <code>21600</code> s, <code>9</code> km/h) give a more faithful map.</p>
 </blockquote>
-<h3 id="patrol-coverage-grid">Patrol Coverage Grid</h3>
+<h3 id="grid-cell-size">Grid Cell Size</h3>
+<p>Under <strong>Advanced Configurations</strong>. The size of the square cells the patrolled area is divided into.</p>
 <table>
 <thead>
-<tr>
-<th>Field</th>
-<th>Default</th>
+<tr class="header">
+<th>Choice</th>
 <th>Description</th>
+<th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>Grid Cell Size</td>
-<td><code>1000</code></td>
-<td>Edge length of each square grid cell, in meters. Smaller cells give a finer map but each cell gets fewer visits</td>
+<tr class="odd">
+<td><strong>Auto-scale</strong></td>
+<td>The cell size is picked from the size of the patrolled area</td>
+<td>selected</td>
+</tr>
+<tr class="even">
+<td><strong>Customize</strong> → <strong>Grid Cell Size</strong></td>
+<td>A cell size you set, in metres, above 0 and below 10000. Smaller cells show more detail and take longer</td>
+<td><code>5000</code></td>
 </tr>
 </tbody>
 </table>
+<p>The grid is built in Web Mercator, so away from the equator a cell covers less ground than its nominal size.</p>
 <hr />
 <h2 id="3-run-the-workflow">3. Run the Workflow</h2>
-<p>Once all parameters are configured, submit the workflow. The runner will:</p>
-<ol>
-<li>Fetch the tracks of completed patrols from EarthRanger for the selected patrol types and time range.</li>
-<li>Join the track points into trajectory segments, dropping segments outside the segment filter limits.</li>
-<li>Build a square grid over the patrolled area and count the distinct patrols that entered each cell.</li>
-<li>Classify the counts into 5 equal-interval bins and color them red–yellow–green.</li>
-<li>Draw the interactive map and dashboard, and save outputs to the directory specified by <code>ECOSCOPE_WORKFLOWS_RESULTS</code>.</li>
-</ol>
-<h3 id="output-files">Output Files</h3>
+<p>Once all parameters are configured, submit the workflow. It runs these steps, in order:</p>
 <table>
 <thead>
-<tr>
-<th>File</th>
-<th>Description</th>
+<tr class="header">
+<th>Step</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>patrol_grid_visits.html</code></td>
-<td>Interactive patrol grid visits map</td>
+<tr class="odd">
+<td><strong>Workflow Details</strong>, <strong>Data Source</strong>, <strong>Time Range</strong>, <strong>Group Data</strong></td>
+<td>The form's settings</td>
+</tr>
+<tr class="even">
+<td><strong>Map Base Layers</strong></td>
+<td>ArcGIS World Topo Map, with World Street Map over it at half opacity</td>
+</tr>
+<tr class="odd">
+<td><strong>Get Patrols</strong></td>
+<td>Fetch the completed patrols of the chosen types that overlap the time range</td>
+</tr>
+<tr class="even">
+<td><strong>Get Patrol Tracks</strong>, <strong>Get Patrol Legs</strong></td>
+<td>Fetch those patrols' track points and their legs (each leg's active time, cut to the time range)</td>
+</tr>
+<tr class="odd">
+<td><strong>Get Local Timezone</strong>, <strong>Convert Times to Local Time</strong></td>
+<td>Show fix and patrol start/end times in the chosen timezone</td>
+</tr>
+<tr class="even">
+<td><strong>Clean Patrol Track Points</strong></td>
+<td>Drop points at known bad coordinates (0,0 / 1,1 / 180,90) and keep the patrol columns</td>
+</tr>
+<tr class="odd">
+<td><strong>Join Points into Track Segments</strong></td>
+<td>Join each patrol's points into segments and drop those outside the segment filter</td>
+</tr>
+<tr class="even">
+<td><strong>Clip Tracks to Patrol Legs</strong></td>
+<td>Keep only the track made during each leg: pauses between legs and track outside the time range are dropped</td>
+</tr>
+<tr class="odd">
+<td><strong>Index Tracks by Patrol Start</strong></td>
+<td>Add the time index the Time groupers use</td>
+</tr>
+<tr class="even">
+<td><strong>Rename Patrol Columns</strong></td>
+<td>Plain column names (<code>patrol_type</code>, <code>patrol_id</code>, …) for grouping and the outputs</td>
+</tr>
+<tr class="odd">
+<td><strong>Split Tracks by Group</strong></td>
+<td>One set of tracks per group</td>
+</tr>
+<tr class="even">
+<td><strong>Grid Cell Size</strong></td>
+<td>A square grid over each group's tracks, with the cell size picked from the area or set on the form</td>
+</tr>
+<tr class="odd">
+<td><strong>Summarise Patrols per Cell</strong></td>
+<td>Visits, patrols, hours, km and last patrol per cell</td>
+</tr>
+<tr class="even">
+<td><strong>Drop Unpatrolled Cells</strong></td>
+<td>Keep the cells at least one patrol entered</td>
+</tr>
+<tr class="odd">
+<td><strong>Bin Cells by Visit Count</strong>, <strong>Colour Cells by Visit Count</strong></td>
+<td>Five natural-breaks classes, green (fewest visits) to red (most)</td>
+</tr>
+<tr class="even">
+<td><strong>Grid Cell Map Layer</strong>, <strong>Zoom Map to the Grid</strong></td>
+<td>The map layer and its initial view</td>
+</tr>
+<tr class="odd">
+<td><strong>Save Grid Cells as CSV</strong></td>
+<td>The cells' numbers, one CSV per group</td>
+</tr>
+<tr class="even">
+<td><strong>Draw Patrol Visits Map</strong>, <strong>Save Patrol Visits Map</strong></td>
+<td>The interactive map, saved as HTML</td>
+</tr>
+<tr class="odd">
+<td><strong>Patrol Visits Map Widget</strong>, <strong>Combine Map Views</strong>, <strong>Gather Dashboard</strong></td>
+<td>The dashboard</td>
 </tr>
 </tbody>
 </table>
+<p>Outputs are saved to the directory given by <code>ECOSCOPE_WORKFLOWS_RESULTS</code>: one map (<code>.html</code>) and one grid-cell table (<code>.csv</code>) per group.</p>
 <hr />
 <h2 id="more-help">More Help</h2>
 <ul>
-<li><strong>Full documentation site:</strong> <a href="https://wildlife-dynamics.github.io/patrol-grid-visit/">wildlife-dynamics.github.io/patrol-grid-visit</a> — user guide, technical guide, and troubleshooting</li>
-<li><strong>Technical guide (PDF):</strong> <a href="technical_guide/patrol_grid_visit_technical_guide.pdf"><code>technical_guide/patrol_grid_visit_technical_guide.pdf</code></a></li>
-<li><strong>Issues:</strong> <a href="https://github.com/wildlife-dynamics/patrol-grid-visit/issues">github.com/wildlife-dynamics/patrol-grid-visit/issues</a></li>
+<li><strong>Full documentation site:</strong> <a href="https://wildlife-dynamics.github.io/patrol-revisitation-grid/">wildlife-dynamics.github.io/patrol-revisitation-grid</a> — user guide, technical guide, and troubleshooting</li>
+<li><strong>Issues:</strong> <a href="https://github.com/wildlife-dynamics/patrol-revisitation-grid/issues">github.com/wildlife-dynamics/patrol-revisitation-grid/issues</a></li>
 </ul>
 <h2 id="development">Development</h2>
-<p>This workflow's code (<code>ecoscope-workflows-patrol-grid-visit-workflow/</code>) is generated from <a href="spec.yaml"><code>spec.yaml</code></a>. After editing it, recompile and commit the generated changes:</p>
-<pre><code>pixi run --manifest-path pixi.toml --locked bash -c &quot;./dev/recompile.sh --update&quot;
-</code></pre>
-<p>To regenerate the technical guide PDF after changing the workflow:</p>
-<pre><code>cd technical_guide &amp;&amp; python3 generate_technical_guide.py
-cp patrol_grid_visit_technical_guide.pdf ../docs/assets/
-</code></pre>
+<p>This workflow's code (<code>ecoscope-workflows-patrol-revisitation-grid-workflow/</code>) is generated from <a href="spec.yaml"><code>spec.yaml</code></a>. After editing it, recompile and commit the generated changes (<code>--update</code> keeps the lock file and bumps <code>VERSION.yaml</code>):</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./dev/recompile.sh</span> <span class="at">--update</span></span></code></pre></div>
+<p>Run the test cases in <a href="test-cases.yaml"><code>test-cases.yaml</code></a>. The mock cases (<code>base</code>, <code>custom-grid</code>) use the synthetic patrols in <code>dev/mock-io/</code>, made by <code>dev/fixtures/build_mock_fixtures.py</code>, and are what CI runs. The <code>wildlife-dynamics</code> case needs that EarthRanger connection.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run <span class="at">--manifest-path</span> pixi.toml <span class="at">-e</span> default bash dev/pytest-cli.sh patrol_revisitation_grid <span class="at">--all</span> <span class="at">--mock-only</span></span></code></pre></div>
+<p>The thumbnail (<code>resources/thumbnail.png</code>) is the <code>base</code> case's map.</p>
 <h2 id="license">License</h2>
 <p><a href="LICENSE">BSD 3-Clause</a></p>
 </body>

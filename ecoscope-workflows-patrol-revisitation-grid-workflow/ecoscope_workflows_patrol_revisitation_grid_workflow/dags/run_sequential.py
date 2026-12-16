@@ -323,7 +323,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             relocations=relocations,
-            trajectory_segment_filter_override_column="patrol_type__value",
+            trajectory_segment_filter_overrides=None,
+            trajectory_segment_filter_override_column=None,
             **(params.get("to_trajectory") or {}),
         )
         .call()
@@ -437,10 +438,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            intersecting_only=True,
-            auto_scale_or_custom_cell_size={"auto_scale_or_custom": "Auto-scale"},
-            crs="EPSG:3857",
-            **(params.get("meshgrid") or {}),
+            intersecting_only=True, crs="EPSG:3857", **(params.get("meshgrid") or {})
         )
         .mapvalues(argnames=["aoi"], argvalues=groups)
     )
@@ -556,7 +554,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            color_palette={"type_": "palette", "name": "RdYlGn"},
+            color_palette={"type_": "palette", "name": "RdYlGn_r"},
             output_column_name="visit_count_colors",
             alpha=0.65,
             input_column_name="visit_count_bins",
@@ -740,7 +738,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(title="Patrol Grid Visits", **(params.get("map_widget") or {}))
+        .partial(title="Patrol Revisitation Grid", **(params.get("map_widget") or {}))
         .map(argnames=["view", "data"], argvalues=patrol_map_html)
     )
 
