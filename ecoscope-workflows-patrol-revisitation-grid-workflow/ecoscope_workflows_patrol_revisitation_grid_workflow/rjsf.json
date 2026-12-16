@@ -339,32 +339,6 @@
                   "transformer_kws": {}
                 }
               ]
-            },
-            "trajectory_segment_filter_overrides": {
-              "anyOf": [
-                {
-                  "items": {
-                    "$ref": "#/$defs/TrajectorySegmentFilterOverride"
-                  },
-                  "type": "array"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "description": "Use a different segment filter for specific values, e.g. a subject subtype or patrol type. Values without an override use the filter above. Leave empty unless the workflow supports per-type filtering.",
-              "ecoscope:advanced": true,
-              "title": "Filter Overrides",
-              "ecoscope:transform": [
-                {
-                  "transformer": "TrajectoryFilterOverrideSuggester",
-                  "transformer_kws": {
-                    "kind": "patrol_type",
-                    "depends_on": "properties.patrols.properties.patrol_types"
-                  }
-                }
-              ]
             }
           },
           "required": [],
@@ -372,6 +346,29 @@
           "title": ""
         }
       }
+    },
+    "meshgrid": {
+      "additionalProperties": false,
+      "properties": {
+        "auto_scale_or_custom_cell_size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AutoScaleGridCellSize"
+            },
+            {
+              "$ref": "#/$defs/CustomGridCellSize"
+            }
+          ],
+          "default": {
+            "auto_scale_or_custom": "Auto-scale"
+          },
+          "ecoscope:advanced": true,
+          "title": "Grid Cell Size"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Grid Cell Size"
     }
   },
   "$defs": {
@@ -547,28 +544,40 @@
       "title": "TrajectorySegmentFilter",
       "type": "object"
     },
-    "TrajectorySegmentFilterOverride": {
+    "AutoScaleGridCellSize": {
       "properties": {
-        "key": {
-          "title": "Value",
+        "auto_scale_or_custom": {
+          "const": "Auto-scale",
+          "default": "Auto-scale",
+          "ecoscope:advanced": true,
+          "title": "Grid Cell Size",
           "type": "string"
-        },
-        "filter": {
-          "$ref": "#/$defs/TrajectorySegmentFilter",
-          "title": "Filter",
-          "ecoscope:transform": [
-            {
-              "transformer": "TrajectoryFilterPresetResolver",
-              "transformer_kws": {}
-            }
-          ]
         }
       },
-      "required": [
-        "key",
-        "filter"
-      ],
-      "title": "TrajectorySegmentFilterOverride",
+      "title": "Auto-scale",
+      "type": "object"
+    },
+    "CustomGridCellSize": {
+      "properties": {
+        "auto_scale_or_custom": {
+          "const": "Customize",
+          "default": "Customize",
+          "ecoscope:advanced": true,
+          "title": "Grid Cell Size",
+          "type": "string"
+        },
+        "grid_cell_size": {
+          "default": 5000.0,
+          "description": "Define the resolution of the raster grid (in the unit of measurement defined by the coordinate reference system set below). A smaller grid cell size provides more detail, while a larger size generalizes the data.",
+          "exclusiveMaximum": 10000,
+          "exclusiveMinimum": 0,
+          "gt": 0,
+          "lt": 10000,
+          "title": "Custom Grid Cell Size",
+          "type": "number"
+        }
+      },
+      "title": "Customize",
       "type": "object"
     }
   },
@@ -586,14 +595,6 @@
         "timezone"
       ]
     },
-    "Trajectory Segment Filter": {
-      "to_trajectory": {
-        "ui:order": [
-          "trajectory_segment_filter",
-          "trajectory_segment_filter_overrides"
-        ]
-      }
-    },
     "ui:order": [
       "workflow_details",
       "er_connection",
@@ -601,8 +602,35 @@
       "groupers",
       "patrols",
       "base_maps",
-      "Trajectory Segment Filter"
-    ]
+      "Trajectory Segment Filter",
+      "meshgrid"
+    ],
+    "meshgrid": {
+      "auto_scale_or_custom_cell_size": {
+        "anyOf": [
+          {
+            "ui:help": "Auto-scale for an optimized grid cell size based the workflow data or Customize to set a specific grid cell size.",
+            "ui:options": {
+              "label": false
+            },
+            "auto_scale_or_custom": {
+              "ui:widget": "hidden"
+            }
+          },
+          {
+            "ui:options": {
+              "label": false
+            },
+            "auto_scale_or_custom": {
+              "ui:widget": "hidden"
+            }
+          }
+        ],
+        "auto_scale_or_custom": {
+          "ui:widget": "hidden"
+        }
+      }
+    }
   },
   "additionalProperties": false
 }

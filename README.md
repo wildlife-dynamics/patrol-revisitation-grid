@@ -1,14 +1,14 @@
-# Patrol Grid Visit Workflow
+# Patrol Revisitation Grid Workflow
 
-![Patrol visits map: grid cells around a ranger post coloured by visit count (synthetic test data)](resources/thumbnail.png)
+![Patrol revisitation grid: grid cells around a ranger post coloured by visit count, green for the fewest visits to red for the most (synthetic test data)](resources/thumbnail.png)
 
-*The map from the `base` test case: 40 made-up patrols over June 2025 (synthetic data, no real site).*
+*The map from the `base` test case: 114 made-up foot and vehicle patrols from four ranger posts over June 2025 (synthetic data, not a real site's patrols).*
 
-Maps how often each part of a landscape is visited by ranger patrols. The workflow pulls completed patrol tracks from EarthRanger, lays a square grid over the patrolled area, and counts how many separate times patrols came into each grid cell. The result is a colour-classified map, one per group, in an interactive dashboard, and each cell's numbers as CSV.
+Maps how often each part of a landscape is revisited by ranger patrols. The workflow pulls completed patrol tracks from EarthRanger, lays a square grid over the patrolled area, and counts how many separate times patrols came into each grid cell. The result is a colour-classified map, one per group, in an interactive dashboard, and each cell's numbers as CSV.
 
 | Field | Value |
 |-------|-------|
-| **Version** | 2.0.0 |
+| **Version** | 4.0.0 |
 | **Author** | Tevin Temu, Wildlife Dynamics ([tevin@wildlifedynamics.com](mailto:tevin@wildlifedynamics.com)) |
 | **Data source** | EarthRanger (completed patrols) |
 
@@ -27,7 +27,7 @@ Cells no patrol entered are dropped, and visit counts are classified into five n
 
 | Output | Description |
 |--------|-------------|
-| **Patrol Grid Visits map** | Patrolled grid cells coloured by visit count in 5 natural-breaks classes (red = fewest visits, green = most); hover a cell for its count |
+| **Patrol Revisitation Grid map** | Patrolled grid cells coloured by visit count in 5 natural-breaks classes (green = fewest visits, red = most); hover a cell for its count |
 | **Grid cells (CSV)** | One row per patrolled cell: `patrol_count`, `visit_count`, `hours_patrolled`, `km_patrolled`, `last_patrolled`, `days_since_patrol`, `geometry` |
 | **Dashboard** | The map (one view per group), the workflow details and the analysis time range |
 
@@ -43,10 +43,10 @@ Cells no patrol entered are dropped, and visit counts are classified into five n
 In the workflow runner, add a new template using this repository's URL:
 
 ```
-https://github.com/wildlife-dynamics/patrol-grid-visit.git
+https://github.com/wildlife-dynamics/patrol-revisitation-grid.git
 ```
 
-Once added, select **Patrol Grid Visit** from the available templates list to load it.
+Once added, select **Patrol Revisitation Grid** from the available templates list to load it.
 
 ---
 
@@ -93,7 +93,7 @@ Only patrols with status **done** are fetched.
 
 ### Trajectory Segment Filter
 
-All under **Advanced Configurations**. Removes GPS noise and unrealistic movements when patrol track points are joined into segments. In Ecoscope cloud you can pick a preset (for example Person or Vehicle) or Custom limits, and choose **Per patrol type** to give each patrol type its own filter; the top filter then applies to every patrol type not listed. In Ecoscope Desktop the six limits are shown without presets.
+All under **Advanced Configurations**. Removes GPS noise and unrealistic movements when patrol track points are joined into segments. In Ecoscope cloud you can pick a preset (for example Person or Vehicle) or Custom limits. One filter applies to every patrol.
 
 | Field | Description | Default |
 | ------- | ------------- | --------- |
@@ -103,9 +103,19 @@ All under **Advanced Configurations**. Removes GPS noise and unrealistic movemen
 | **Maximum Segment Duration (Seconds)** | Drop segments longer than this duration (48 hours) | `172800` |
 | **Minimum Segment Speed (Kilometers per Hour)** | Drop segments below this average speed | `0.01` |
 | **Maximum Segment Speed (Kilometers per Hour)** | Drop segments above this average speed | `500` |
-| **Per Patrol Type Filters** | Optional. A patrol type and its own segment filter per row; patrol types not listed use the filter above | empty |
 
 > **Note:** The defaults are permissive so that foot, vehicle, motorbike and aerial patrols are all kept. The trade-off is that long straight lines across GPS gaps are kept too, and every cell they cross is counted as visited. For foot patrols, tighter limits (e.g. max `5000` m, `21600` s, `9` km/h) give a more faithful map.
+
+### Grid Cell Size
+
+Under **Advanced Configurations**. The size of the square cells the patrolled area is divided into.
+
+| Choice | Description | Default |
+|--------|-------------|---------|
+| **Auto-scale** | The cell size is picked from the size of the patrolled area | selected |
+| **Customize** → **Grid Cell Size** | A cell size you set, in metres, above 0 and below 10000. Smaller cells show more detail and take longer | `5000` |
+
+The grid is built in Web Mercator, so away from the equator a cell covers less ground than its nominal size.
 
 ---
 
@@ -126,10 +136,10 @@ Once all parameters are configured, submit the workflow. It runs these steps, in
 | **Index Tracks by Patrol Start** | Add the time index the Time groupers use |
 | **Rename Patrol Columns** | Plain column names (`patrol_type`, `patrol_id`, …) for grouping and the outputs |
 | **Split Tracks by Group** | One set of tracks per group |
-| **Build Grid over Patrolled Area** | A square grid over each group's tracks, cell size picked from the area |
+| **Grid Cell Size** | A square grid over each group's tracks, with the cell size picked from the area or set on the form |
 | **Summarise Patrols per Cell** | Visits, patrols, hours, km and last patrol per cell |
 | **Drop Unpatrolled Cells** | Keep the cells at least one patrol entered |
-| **Bin Cells by Visit Count**, **Colour Cells by Visit Count** | Five natural-breaks classes, red to green |
+| **Bin Cells by Visit Count**, **Colour Cells by Visit Count** | Five natural-breaks classes, green (fewest visits) to red (most) |
 | **Grid Cell Map Layer**, **Zoom Map to the Grid** | The map layer and its initial view |
 | **Save Grid Cells as CSV** | The cells' numbers, one CSV per group |
 | **Draw Patrol Visits Map**, **Save Patrol Visits Map** | The interactive map, saved as HTML |
@@ -141,21 +151,21 @@ Outputs are saved to the directory given by `ECOSCOPE_WORKFLOWS_RESULTS`: one ma
 
 ## More Help
 
-- **Full documentation site:** [wildlife-dynamics.github.io/patrol-grid-visit](https://wildlife-dynamics.github.io/patrol-grid-visit/) — user guide, technical guide, and troubleshooting
-- **Issues:** [github.com/wildlife-dynamics/patrol-grid-visit/issues](https://github.com/wildlife-dynamics/patrol-grid-visit/issues)
+- **Full documentation site:** [wildlife-dynamics.github.io/patrol-revisitation-grid](https://wildlife-dynamics.github.io/patrol-revisitation-grid/) — user guide, technical guide, and troubleshooting
+- **Issues:** [github.com/wildlife-dynamics/patrol-revisitation-grid/issues](https://github.com/wildlife-dynamics/patrol-revisitation-grid/issues)
 
 ## Development
 
-This workflow's code (`ecoscope-workflows-patrol-grid-visit-workflow/`) is generated from [`spec.yaml`](spec.yaml). After editing it, recompile and commit the generated changes (`--update` keeps the lock file and bumps `VERSION.yaml`):
+This workflow's code (`ecoscope-workflows-patrol-revisitation-grid-workflow/`) is generated from [`spec.yaml`](spec.yaml). After editing it, recompile and commit the generated changes (`--update` keeps the lock file and bumps `VERSION.yaml`):
 
 ```bash
 ./dev/recompile.sh --update
 ```
 
-Run the test cases in [`test-cases.yaml`](test-cases.yaml). The mock cases (`base`, `per-patrol-type`) use the synthetic patrols in `dev/mock-io/`, made by `dev/fixtures/build_mock_fixtures.py`, and are what CI runs. The `wildlife-dynamics` case needs that EarthRanger connection.
+Run the test cases in [`test-cases.yaml`](test-cases.yaml). The mock cases (`base`, `custom-grid`) use the synthetic patrols in `dev/mock-io/`, made by `dev/fixtures/build_mock_fixtures.py`, and are what CI runs. The `wildlife-dynamics` case needs that EarthRanger connection.
 
 ```bash
-pixi run --manifest-path pixi.toml -e default bash dev/pytest-cli.sh patrol_grid_visit --all --mock-only
+pixi run --manifest-path pixi.toml -e default bash dev/pytest-cli.sh patrol_revisitation_grid --all --mock-only
 ```
 
 The thumbnail (`resources/thumbnail.png`) is the `base` case's map.

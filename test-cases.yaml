@@ -1,6 +1,6 @@
 # Mock cases (mock_io: true): no EarthRanger. The three EarthRanger tasks return the synthetic
-# patrols, tracks and legs in dev/mock-io (built by dev/fixtures/build_mock_fixtures.py: 40 made-up
-# foot and vehicle patrols from one ranger post over June 2025), so the patrol types asked for don't
+# patrols, tracks and legs in dev/mock-io (built by dev/fixtures/build_mock_fixtures.py: 114 made-up
+# foot and vehicle patrols from four ranger posts over June 2025), so the patrol types asked for don't
 # change their result; the cases check that the form's settings are accepted and drive the grid, the
 # map and the dashboard. Mock runs never connect, so the connection name is a placeholder. The
 # thumbnail and the README's example come from the base case. These are the cases CI runs
@@ -8,12 +8,13 @@
 base:
   name: Form defaults
   description: >-
-    Every field at its form default: all patrol types, the default segment filter, no grouping.
+    Every field at its form default: all patrol types, the default segment filter, an auto-scaled
+    grid, no grouping.
     Builds the grid, draws the map, saves the grid cells as CSV and gathers the dashboard.
   mock_io: true
   params:
     workflow_details:
-      name: Patrol Grid Visit - form defaults
+      name: Patrol Revisitation Grid - form defaults
       description: ''
     er_connection:
       data_source:
@@ -30,16 +31,16 @@ base:
       groupers: []
     patrols:
       patrol_types: []
-per-patrol-type:
-  name: Per patrol type filters, grouped by patrol type
+custom-grid:
+  name: Custom grid cell size, grouped by patrol type
   description: >-
-    One view per patrol type, a tighter filter for everything and a looser one for vehicle patrols
-    (trajectory_segment_filter_overrides keyed on patrol_type__value).
+    One view per patrol type, a tighter segment filter and Grid Cell Size set to Customize
+    with 500 m cells instead of Auto-scale.
   mock_io: true
   params:
     workflow_details:
-      name: Patrol Grid Visit - per patrol type
-      description: Foot and vehicle patrols filtered separately.
+      name: Patrol Revisitation Grid - custom grid
+      description: Foot and vehicle patrols on a 500 m grid.
     er_connection:
       data_source:
         name: Example EarthRanger
@@ -63,27 +64,22 @@ per-patrol-type:
         min_time_secs: 1.0
         max_time_secs: 21600.0
         min_speed_kmhr: 0.01
-        max_speed_kmhr: 9.0
-      trajectory_segment_filter_overrides:
-      - key: vehicle_patrol
-        filter:
-          min_length_meters: 0.001
-          max_length_meters: 20000.0
-          min_time_secs: 1.0
-          max_time_secs: 7200.0
-          min_speed_kmhr: 0.01
-          max_speed_kmhr: 80.0
+        max_speed_kmhr: 80.0
+    meshgrid:
+      auto_scale_or_custom_cell_size:
+        auto_scale_or_custom: Customize
+        grid_cell_size: 500
 
 # Live case: the Wildlife Dynamics test instance's WD Patrol patrols. Run it locally before a release
 # (CI skips it): ~/.claude/skills/ecoscope-workflow-standards/scripts/with_connection.sh
-#   "Wildlife Dynamics" ./dev/pytest-cli.sh patrol_grid_visit --case wildlife-dynamics --skip-setup
+#   "Wildlife Dynamics" ./dev/pytest-cli.sh patrol_revisitation_grid --case wildlife-dynamics --skip-setup
 wildlife-dynamics:
   name: Wildlife Dynamics
   description: Live run against the Wildlife Dynamics test instance (WD Patrol, 2026).
   mock_io: false
   params:
     workflow_details:
-      name: Patrol Grid Visit - Wildlife Dynamics
+      name: Patrol Revisitation Grid - Wildlife Dynamics
       description: ''
     er_connection:
       data_source:
