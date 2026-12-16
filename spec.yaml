@@ -16,7 +16,7 @@ metadata:
       type: dashboard
       description: >-
         A map of the patrolled grid cells coloured by visit count, as one view or split
-        by patrol type, patrol subject, time period or spatial region.
+        by patrol type, patrol subject or time period.
       indicators:
         - name: Patrol coverage
     - name: Patrol Revisitation Grid Map
@@ -69,6 +69,12 @@ rjsf-overrides:
     Trajectory Segment Filter.properties.to_trajectory.properties.trajectory_segment_filter.ecoscope:transform:
       - transformer: TrajectoryFilterPresetResolver
         transformer_kws: {}
+
+    # Group Data: Category and Time only. The workflow has no region steps, so a Spatial grouper
+    # would fail at Split Tracks by Group (KeyError SpatialGrouper_<group>).
+    groupers.properties.groupers.items.anyOf:
+      - $ref: '#/$defs/ValueGrouper'
+      - $ref: '#/$defs/TemporalGrouper'
 
   $defs:
     # Category groupers: the columns Rename Patrol Columns gives the tracks.
