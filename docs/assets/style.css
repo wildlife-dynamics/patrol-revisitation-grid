@@ -224,3 +224,7 @@ footer.site-footer {
 }
 
 footer.site-footer a { color: var(--green-mid); }
+
+figure { margin: 16px 0; }
+figure img { max-width: 100%; height: auto; border: 1px solid #e3e3e3; border-radius: 6px; }
+figcaption { color: #555; font-size: 0.9em; margin-top: 6px; }

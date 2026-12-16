@@ -3,31 +3,32 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Technical Guide — Patrol Grid Visit Workflow</title>
+  <title>Technical Guide — Patrol Revisitation Grid Workflow</title>
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="bar">
-      <a class="brand" href="index.html">Patrol Grid Visit Workflow</a>
+      <a class="brand" href="index.html">Patrol Revisitation Grid Workflow</a>
       <nav>
         <a href="index.html">Overview</a>
         <a href="user-guide.html">User Guide</a>
         <a href="technical-guide.html" class="active">Technical Guide</a>
         <a href="troubleshooting.html">Troubleshooting</a>
-        <a href="https://github.com/wildlife-dynamics/patrol-grid-visit">GitHub</a>
+        <a href="https://github.com/wildlife-dynamics/patrol-revisitation-grid">GitHub</a>
       </nav>
     </div>
   </header>
 
   <main>
     <h1>Technical Guide</h1>
-    <p class="lede">How the Patrol Grid Visit Workflow is built: the data ingestion pipeline, how the coverage grid and per-cell metrics are calculated, and how the map and dashboard are assembled.</p>
+    <p class="lede">How the Patrol Revisitation Grid Workflow is built: the data ingestion pipeline, how the coverage grid and per-cell metrics are calculated, and how the map and dashboard are assembled.</p>
 
     <p>
       <a href="assets/patrol_grid_visit_technical_guide.pdf">Download the full Technical Guide (PDF)</a>
       <span class="badge">v1.1</span>
     </p>
+    <p class="note"><strong>This PDF describes workflow version 1.0.0</strong>, under its earlier name, Patrol Grid Visit. For how the current version works (visits per cell, clipping to patrol legs, natural-breaks classes, the grid cell size choice), see the <a href="https://github.com/wildlife-dynamics/patrol-revisitation-grid#readme">README</a>.</p>
     <p>Version 1.1 documents workflow version 1.0.0. The segment filter is now configured as an advanced field of the <strong>Relocations To Trajectory</strong> step, with the permissive <code>ecoscope-platform</code> defaults (100&nbsp;km, 48&nbsp;h, 500&nbsp;km/h), and the guide adds workflow details and authorship. Version 1.0 documented the workflow on <code>ecoscope-platform</code> 2.18.0 and <code>ecoscope-workflows-ext-mnc</code> 1.0.5.</p>
 
     <h2>Contents</h2>
@@ -74,7 +75,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>Patrol Grid Visit Workflow &middot; <a href="https://github.com/wildlife-dynamics/patrol-grid-visit">wildlife-dynamics/patrol-grid-visit</a> on GitHub</p>
+    <p>Patrol Revisitation Grid Workflow &middot; <a href="https://github.com/wildlife-dynamics/patrol-revisitation-grid">wildlife-dynamics/patrol-revisitation-grid</a> on GitHub</p>
   </footer>
 </body>
 </html>
