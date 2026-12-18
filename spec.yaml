@@ -42,11 +42,11 @@ metadata:
 
 requirements:
   - name: ecoscope-platform
-    version: ==2.43.1
+    version: ==2.49.1
     channel: https://repo.prefix.dev/ecoscope-workflows/
 
   - name: ecoscope-workflows-ext-custom
-    version: ==0.2.7
+    version: ==0.3.8
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
   - name: pydeck
@@ -350,9 +350,67 @@ workflow:
         - df
       argvalues: ${{ workflow.classification.return }}
 
+  # The grid is built in EPSG:3857; a data_url layer is drawn as stored, so it must be WGS84.
+  - name: Convert Grid Cells to WGS84
+    id: cells_wgs84
+    task: convert_crs
+    partial:
+      crs: EPSG:4326
+    mapvalues:
+      argnames:
+        - df
+      argvalues: ${{ workflow.color_map.return }}
+
+  - name: Gate Grid Cells for Map
+    id: cells_for_map
+    task: maybe_skip_df
+    skipif:
+      conditions:
+        - any_is_empty_df
+        - any_dependency_skipped
+        - all_geometry_are_none
+    partial:
+      skip: false
+    mapvalues:
+      argnames:
+        - df
+      argvalues: ${{ workflow.cells_wgs84.return }}
+
+  - name: Persist Grid Cells to Parquet
+    id: cells_parquet
+    task: persist_geoarrow_for_pydeck
+    skipif:
+      conditions:
+        - any_is_empty_df
+        - any_dependency_skipped
+        - all_geometry_are_none
+    partial:
+      root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+      filename:
+    mapvalues:
+      argnames:
+        - gdf
+      argvalues: ${{ workflow.cells_for_map.return }}
+
+  - name: Pair Grid Cells with Their Data URL
+    id: cells_and_url
+    task: groupbykey_passthrough_skip
+    skipif:
+      conditions:
+        - never
+    partial:
+      iterables:
+        - ${{ workflow.cells_for_map.return }}
+        - ${{ workflow.cells_parquet.return }}
+
   - name: Grid Cell Map Layer
-    id: geojson_layer
-    task: create_geojson_layer
+    id: grid_layer
+    task: create_geoarrow_polygon_layer
+    skipif:
+      conditions:
+        - any_is_empty_df
+        - any_dependency_skipped
+        - all_geometry_are_none
     partial:
       layer_style:
         auto_highlight: false
@@ -365,19 +423,12 @@ workflow:
         get_fill_color: visit_count_colors
         get_line_color: visit_count_colors
         get_line_width: 1
-        get_elevation:
-        get_point_radius: 1
         line_width_units: pixels
         line_width_scale: 1
         line_width_min_pixels: 0
         line_width_max_pixels:
         line_miter_limit: 4
         line_joint_rounded: false
-        elevation_scale: 1
-        point_radius_units: pixels
-        point_radius_scale: 1
-        point_radius_min_pixels: 0
-        point_radius_max_pixels:
         billboard: false
       legend:
         title: Legend
@@ -388,11 +439,11 @@ workflow:
       tooltip_columns:
         - visit_count_bins
         - visit_count
-      data_url:
     mapvalues:
       argnames:
         - geodataframe
-      argvalues: ${{ workflow.color_map.return }}
+        - data_url
+      argvalues: ${{ workflow.cells_and_url.return }}
 
   - name: Zoom Map to the Grid
     id: view_state
@@ -423,10 +474,13 @@ workflow:
 
   - name: Pair Each Group's Layer with Its Zoom
     id: layer_and_view_by_group
-    task: groupbykey
+    task: groupbykey_passthrough_skip
+    skipif:
+      conditions:
+        - never
     partial:
       iterables:
-        - ${{ workflow.geojson_layer.return }}
+        - ${{ workflow.grid_layer.return }}
         - ${{ workflow.view_state.return }}
 
   - name: Draw Patrol Visits Map
@@ -435,7 +489,7 @@ workflow:
     partial:
       tile_layers: ${{ workflow.base_maps.return }}
       static: false
-      output_type: html
+      output_type: json
       title: ''
       legend_style:
         placement: bottom-right
@@ -447,19 +501,9 @@ workflow:
         - view_state
       argvalues: ${{ workflow.layer_and_view_by_group.return }}
 
-  - name: Save Patrol Visits Map
-    id: patrol_map_html
-    task: persist_text
-    partial:
-      root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-    mapvalues:
-      argnames:
-        - text
-      argvalues: ${{ workflow.patrol_map.return }}
-
   - name: Patrol Visits Map Widget
     id: map_widget
-    task: create_map_widget_single_view
+    task: create_map_v2_widget_single_view
     skipif:
       conditions:
         - never
@@ -469,7 +513,7 @@ workflow:
       argnames:
         - view
         - data
-      argvalues: ${{ workflow.patrol_map_html.return }}
+      argvalues: ${{ workflow.patrol_map.return }}
 
   - name: Combine Map Views
     id: map_views
