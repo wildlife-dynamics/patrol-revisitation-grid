@@ -25,4 +25,3 @@ spec_sha256: db9c39c3d35891b6dfb96eb7d82828d44898a980f67eb966f131ab1fba4a9ff6
 # ecoscope-workflows-patrol-revisitation-grid-workflow
 
 ![](graph.png)
-
