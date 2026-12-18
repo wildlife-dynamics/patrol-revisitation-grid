@@ -5,23 +5,24 @@
 
 ```yaml
 # fingerprint:
-artifacts_sha256_basic: 1f1b53076751f97567eed8e4795e4a3d200f9bff5d2359ca1df5d7a760a75ce2
-artifacts_sha256_strict: 9a305ffafe9133862278d885fdb07f0d82016f3378377a8e19ad8bcaa37eed69
+artifacts_sha256_basic: a3d575356388dc41614f392f81f427b9b3c3769a7a6d48edbfcc2237d627d194
+artifacts_sha256_strict: 2d5fdbf77cb24605c2ef10035530cf2233231d5ba33aa998ce91e357d21d49e5
 installed_requirements:
 - channel: https://repo.prefix.dev/ecoscope-workflows/
   name: ecoscope-platform
-  version: {version: ==2.43.1}
+  version: {version: ==2.49.1}
 - channel: https://repo.prefix.dev/ecoscope-workflows-custom/
   name: ecoscope-workflows-ext-custom
-  version: {version: ==0.2.7}
+  version: {version: ==0.3.8}
 - channel: conda-forge
   name: pydeck
   version: {version: ==0.9.2}
 params_sha256: bdf8e3d7acfd22c49ecc96a1ede52db97b731fe451875151a655debb5b72abc8
-spec_sha256: e22192be5280cbde07d340fbb7c7a779dbd0ac9103cd516619a3d773eaa21bde
+spec_sha256: db9c39c3d35891b6dfb96eb7d82828d44898a980f67eb966f131ab1fba4a9ff6
 
 ```
 
 # ecoscope-workflows-patrol-revisitation-grid-workflow
 
 ![](graph.png)
+

@@ -340,16 +340,16 @@
 <td>Five natural-breaks classes, green (fewest visits) to red (most)</td>
 </tr>
 <tr class="even">
-<td><strong>Grid Cell Map Layer</strong>, <strong>Zoom Map to the Grid</strong></td>
-<td>The map layer and its initial view</td>
+<td><strong>Gate Grid Cells for Map</strong>, <strong>Persist Grid Cells to Parquet</strong>, <strong>Pair Grid Cells with Their Data URL</strong>, <strong>Grid Cell Map Layer</strong>, <strong>Zoom Map to the Grid</strong></td>
+<td>The cells saved as GeoArrow parquet, the map layer that loads them, and its initial view</td>
 </tr>
 <tr class="odd">
 <td><strong>Save Grid Cells as CSV</strong></td>
 <td>The cells' numbers, one CSV per group</td>
 </tr>
 <tr class="even">
-<td><strong>Draw Patrol Visits Map</strong>, <strong>Save Patrol Visits Map</strong></td>
-<td>The interactive map, saved as HTML</td>
+<td><strong>Draw Patrol Visits Map</strong></td>
+<td>The interactive map, drawn by the dashboard's native map widget</td>
 </tr>
 <tr class="odd">
 <td><strong>Patrol Visits Map Widget</strong>, <strong>Combine Map Views</strong>, <strong>Gather Dashboard</strong></td>
@@ -357,7 +357,7 @@
 </tr>
 </tbody>
 </table>
-<p>Outputs are saved to the directory given by <code>ECOSCOPE_WORKFLOWS_RESULTS</code>: one map (<code>.html</code>) and one grid-cell table (<code>.csv</code>) per group.</p>
+<p>Outputs are saved to the directory given by <code>ECOSCOPE_WORKFLOWS_RESULTS</code>: one grid-cell table (<code>.csv</code>) and the map's cells (<code>geoarrow_*.parquet</code>) per group.</p>
 <hr />
 <h2 id="more-help">More Help</h2>
 <ul>

@@ -140,12 +140,12 @@ Once all parameters are configured, submit the workflow. It runs these steps, in
 | **Summarise Patrols per Cell** | Visits, patrols, hours, km and last patrol per cell |
 | **Drop Unpatrolled Cells** | Keep the cells at least one patrol entered |
 | **Bin Cells by Visit Count**, **Colour Cells by Visit Count** | Five natural-breaks classes, green (fewest visits) to red (most) |
-| **Grid Cell Map Layer**, **Zoom Map to the Grid** | The map layer and its initial view |
+| **Gate Grid Cells for Map**, **Persist Grid Cells to Parquet**, **Pair Grid Cells with Their Data URL**, **Grid Cell Map Layer**, **Zoom Map to the Grid** | The cells saved as GeoArrow parquet, the map layer that loads them, and its initial view |
 | **Save Grid Cells as CSV** | The cells' numbers, one CSV per group |
-| **Draw Patrol Visits Map**, **Save Patrol Visits Map** | The interactive map, saved as HTML |
+| **Draw Patrol Visits Map** | The interactive map, drawn by the dashboard's native map widget |
 | **Patrol Visits Map Widget**, **Combine Map Views**, **Gather Dashboard** | The dashboard |
 
-Outputs are saved to the directory given by `ECOSCOPE_WORKFLOWS_RESULTS`: one map (`.html`) and one grid-cell table (`.csv`) per group.
+Outputs are saved to the directory given by `ECOSCOPE_WORKFLOWS_RESULTS`: one grid-cell table (`.csv`) and the map's cells (`geoarrow_*.parquet`) per group.
 
 ---
 
