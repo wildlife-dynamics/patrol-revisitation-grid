@@ -82,6 +82,7 @@ from ecoscope.platform.tasks.transformation import (
 from ecoscope.platform.tasks.transformation import (
     clip_patrol_tracks_to_legs as clip_patrol_tracks_to_legs,
 )
+from ecoscope.platform.tasks.transformation import convert_crs as convert_crs
 from ecoscope.platform.tasks.transformation import (
     convert_values_to_timezone as convert_values_to_timezone,
 )
@@ -618,6 +619,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
 
     del classification
 
+    cells_wgs84 = (
+        task(convert_crs)
+        .validate()
+        .set_task_instance_id("cells_wgs84")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(crs="EPSG:4326", **(params.get("cells_wgs84") or {}))
+        .mapvalues(argnames=["df"], argvalues=color_map)
+    )
+
     cells_for_map = (
         task(maybe_skip_df)
         .validate()
@@ -633,8 +651,10 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .with_tracing()
         .partial(skip=False, **(params.get("cells_for_map") or {}))
-        .mapvalues(argnames=["df"], argvalues=color_map)
+        .mapvalues(argnames=["df"], argvalues=cells_wgs84)
     )
+
+    del cells_wgs84
 
     cells_parquet = (
         task(persist_geoarrow_for_pydeck)
