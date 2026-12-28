@@ -39,6 +39,8 @@ metadata:
   readme: README.md
   keywords: [patrols, revisitation, coverage, grid, patrol-effort, rangers, earthranger]
   thumbnail: resources/thumbnail.png
+  preview_images:
+    - resources/preview-overview.png
 
 requirements:
   - name: ecoscope-platform
